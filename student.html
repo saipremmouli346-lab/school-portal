@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f8f9fa;
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #0f172a;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #38bdf8;
+        }
+        .sidebar-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .sidebar-btn:hover, .sidebar-btn.active {
+            background-color: #38bdf8;
+            color: #0f172a;
+            font-weight: bold;
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .data-badge {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0284c7;
+            margin-top: 10px;
+        }
+        .notice-item {
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .material-card {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .download-btn {
+            background: #8b5cf6;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3>Student Portal</h3>
+        <button class="sidebar-btn active" onclick="switchTab('std-overview')">My Profile</button>
+        <button class="sidebar-btn" onclick="switchTab('std-attendance')">My Attendance</button>
+        <button class="sidebar-btn" onclick="switchTab('std-marks')">Report Card</button>
+        <button class="sidebar-btn" onclick="switchTab('std-notices')">Notice Board</button>
+        <button class="sidebar-btn" onclick="switchTab('std-materials')">Study Material</button>
+        
+        <button class="sidebar-btn" onclick="window.location.href='index.html'" style="margin-top: auto; background-color: #ef4444; color: white;">Log Out</button>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2 id="page-title">Welcome, Alex Mercer!</h2>
+            <div style="font-weight: 600; color: #64748b;">Roll No: 101 | Class 10-A</div>
+        </div>
+
+        <div id="std-overview" class="tab-content active">
+            <div class="card">
+                <h3>Academic Progress Dashboard</h3>
+                <p>Welcome to your central console. Use the left menu navigation links to check your real-time school grades, view cloud broadcast notes, or download lesson files uploaded by your classroom guides.</p>
+            </div>
+        </div>
+
+        <div id="std-attendance" class="tab-content">
+            <div class="card">
+                <h3>My Current Attendance Status</h3>
+                <p>Real-time calculation from the cloud database register:</p>
+                <div class="data-badge">Present (Last Checked: 18-05-2026)</div>
+            </div>
+        </div>
+
+        <div id="std-marks" class="tab-content">
+            <div class="card">
+                <h3>My Exam Results</h3>
+                <p>Grades published by your subject teachers:</p>
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
+                        <th style="padding: 12px;">Exam Assessment</th>
+                        <th style="padding: 12px;">Score Obtained</th>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 12px; font-weight:600;">Midterm Exam</td>
+                        <td style="padding: 12px; color: #16a34a; font-weight: bold;">85 / 100</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="std-notices" class="tab-content">
+            <div class="card">
+                <h3>Important School Announcements</h3>
+                <div id="announcements-container">
+                    <p style="color: #64748b;">Loading cloud notifications...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="std-materials" class="tab-content">
+            <div class="card">
+                <h3>Shared Study Materials</h3>
+                <div id="materials-container">
+                    <p style="color: #64748b;">Loading reference materials links...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple tab switching logic
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.sidebar-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            const titleMap = {
+                'std-overview': 'Welcome, Alex Mercer!',
+                'std-attendance': 'My Attendance Record',
+                'std-marks': 'Academic Report Card',
+                'std-notices': 'School Notice Board',
+                'std-materials': 'Download Learning Resources'
+            };
+            document.getElementById('page-title').innerText = titleMap[tabId];
+        }
+
+        // --- FIREBASE CONFIGURATION ---
+        // PASTE YOUR EXACT SAME FIREBASE CONFIG CODE HERE SO THE STUDENT PAGE ACCESSES THE SAME STORAGE ENGINE
+       const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // --- FETCH ANNOUNCEMENTS FROM CLOUD DATABASE LIVE ---
+        db.collection("announcements").orderBy("date", "desc").onSnapshot((snapshot) => {
+            const container = document.getElementById('announcements-container');
+            container.innerHTML = ""; // Clear loader text
+
+            if(snapshot.empty) {
+                container.innerHTML = "<p>No active announcements posted.</p>";
+                return;
+            }
+
+            snapshot.forEach((doc) => {
+                const notice = doc.data();
+                container.innerHTML += `
+                    <div class="notice-item">
+                        <strong style="font-size: 18px; color: #b45309;">${notice.title}</strong>
+                        <span style="font-size: 12px; color: #92400e; margin-left:10px;">Date: ${notice.date}</span>
+                        <p style="margin: 8px 0 0 0; color: #451a03;">${notice.content}</p>
+                    </div>
+                `;
+            });
+        });
+
+        // --- FETCH FILE LINKS FROM CLOUD DATABASE LIVE ---
+        db.collection("materials").onSnapshot((snapshot) => {
+            const container = document.getElementById('materials-container');
+            container.innerHTML = ""; // Clear loader text
+
+            if(snapshot.empty) {
+                container.innerHTML = "<p>No reference materials shared yet.</p>";
+                return;
+            }
+
+            snapshot.forEach((doc) => {
+                const material = doc.data();
+                container.innerHTML += `
+                    <div class="material-card">
+                        <div>
+                            <strong style="color: #1e293b;">${material.title}</strong>
+                            <div style="font-size: 12px; color: #64748b;">Uploaded: ${material.date}</div>
+                        </div>
+                        <a href="${material.downloadUrl}" target="_blank" class="download-btn">View Document</a>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>

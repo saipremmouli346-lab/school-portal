@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f8f9fa;
+            display: flex;
+            height: 100vh;
+        }
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: #1e293b;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .sidebar h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #38bdf8;
+        }
+        .sidebar-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .sidebar-btn:hover, .sidebar-btn.active {
+            background-color: #0284c7;
+            color: white;
+        }
+        .logout-btn {
+            margin-top: auto;
+            background-color: #ef4444;
+            color: white;
+        }
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        /* Content Tabs (Hidden by default, shown when active) */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+</head>
+<body>
+
+    <div class="sidebar" style="display: flex; flex-direction: column;">
+        <h3>School Portal</h3>
+        <button class="sidebar-btn active" onclick="switchTab('overview')">Overview</button>
+        <button class="sidebar-btn" onclick="switchTab('attendance')">Attendance</button>
+        <button class="sidebar-btn" onclick="switchTab('marks')">Student Marks</button>
+        <button class="sidebar-btn" onclick="switchTab('announcements')">Announcements</button>
+        <button class="sidebar-btn" onclick="switchTab('materials')">Share Material</button>
+        
+        <button class="sidebar-btn logout-btn" onclick="window.location.href='index.html'" style="margin-top: auto;">Log Out</button>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2 id="page-title">Welcome Back, Teacher!</h2>
+            <div style="font-weight: 600; color: #64748b;">Date: 18-05-2026</div>
+        </div>
+
+        <div id="overview" class="tab-content active">
+            <div class="card">
+                <h3>Quick Summary</h3>
+                <p>Welcome to your school management cockpit. Select an option from the sidebar to start managing your classroom data.</p>
+            </div>
+        </div>
+
+        <div id="attendance" class="tab-content">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3>Mark Student Attendance</h3>
+            <span style="background: #e0f2fe; color: #0369a1; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">
+                Class: Grade 10-A
+            </span>
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 20px;">
+            <thead>
+                <tr style="background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
+                    <th style="padding: 12px; color: #475569;">Roll No</th>
+                    <th style="padding: 12px; color: #475569;">Student Name</th>
+                    <th style="padding: 12px; color: #475569; text-align: center;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; font-weight: 600;">101</td>
+                    <td style="padding: 12px;">Alex Mercer</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <input type="radio" name="student101" value="Present" checked style="accent-color: #22c55e;"> Present
+                        <input type="radio" name="student101" value="Absent" style="accent-color: #ef4444; margin-left: 15px;"> Absent
+                    </td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; font-weight: 600;">102</td>
+                    <td style="padding: 12px;">Emma Watson</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <input type="radio" name="student102" value="Present" checked style="accent-color: #22c55e;"> Present
+                        <input type="radio" name="student102" value="Absent" style="accent-color: #ef4444; margin-left: 15px;"> Absent
+                    </td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; font-weight: 600;">103</td>
+                    <td style="padding: 12px;">John Doe</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <input type="radio" name="student103" value="Present" checked style="accent-color: #22c55e;"> Present
+                        <input type="radio" name="student103" value="Absent" style="accent-color: #ef4444; margin-left: 15px;"> Absent
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button onclick="saveAttendance()" style="background-color: #10b981; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s;">
+            Submit Attendance to Cloud
+        </button>
+    </div>
+</div>
+
+        <div id="marks" class="tab-content">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3>Student Marks & Grades</h3>
+            <select id="examType" style="width: auto; padding: 6px 12px;">
+                <option value="Midterm">Midterm Exam</option>
+                <option value="Final">Final Exam</option>
+            </select>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 20px;">
+            <thead>
+                <tr style="background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
+                    <th style="padding: 12px; color: #475569;">Roll No</th>
+                    <th style="padding: 12px; color: #475569;">Student Name</th>
+                    <th style="padding: 12px; color: #475569; width: 150px;">Marks Obtained (Out of 100)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; font-weight: 600;">101</td>
+                    <td style="padding: 12px;">Alex Mercer</td>
+                    <td style="padding: 12px;"><input type="number" id="marks101" min="0" max="100" placeholder="e.g. 85" style="padding: 6px;"></td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; font-weight: 600;">102</td>
+                    <td style="padding: 12px;">Emma Watson</td>
+                    <td style="padding: 12px;"><input type="number" id="marks102" min="0" max="100" placeholder="e.g. 92" style="padding: 6px;"></td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; font-weight: 600;">103</td>
+                    <td style="padding: 12px;">John Doe</td>
+                    <td style="padding: 12px;"><input type="number" id="marks103" min="0" max="100" placeholder="e.g. 78" style="padding: 6px;"></td>
+                </tr>
+            </tbody>
+        </table>
+        <button onclick="saveMarks()" style="background-color: #0284c7; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer;">
+            Upload Marks to Cloud
+        </button>
+    </div>
+</div>
+
+        <div id="announcements" class="tab-content">
+    <div class="card">
+        <h3>Post an Important Notice</h3>
+        <p class="subtitle" style="text-align: left; margin-bottom: 15px;">This notice will display on all student apps and web profiles instantly.</p>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:600; margin-bottom:5px;">Notice Title</label>
+            <input type="text" id="noticeTitle" placeholder="e.g., Upcoming Science Exhibition" style="padding: 10px;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:600; margin-bottom:5px;">Notice Details</label>
+            <textarea id="noticeContent" placeholder="Write the announcement instructions here..." style="width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; box-sizing: border-box;"></textarea>
+        </div>
+        <button onclick="saveAnnouncement()" style="background-color: #f59e0b; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer;">
+            Broadcast Notice
+        </button>
+    </div>
+</div>
+
+       <div id="materials" class="tab-content">
+    <div class="card">
+        <h3>Share Learning Materials</h3>
+        <p class="subtitle" style="text-align: left; margin-bottom: 15px;">Provide external download links for study notes, syllabi, or video lectures.</p>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:600; margin-bottom:5px;">Material Title</label>
+            <input type="text" id="materialTitle" placeholder="e.g., Chapter 3 Geometry Notes PDF" style="padding: 10px;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:600; margin-bottom:5px;">Resource URL Link</label>
+            <input type="url" id="materialUrl" placeholder="e.g., https://drive.google.com/share/notes-link" style="padding: 10px;">
+        </div>
+        <button onclick="saveMaterial()" style="background-color: #8b5cf6; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer;">
+            Publish Material
+        </button>
+    </div>
+</div>
+   <script>
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.sidebar-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            const titleMap = {
+                'overview': 'Welcome Back, Teacher!',
+                'attendance': 'Attendance Management',
+                'marks': 'Student Marks & Grades',
+                'announcements': 'School Announcements',
+                'materials': 'Learning Materials Sharing'
+            };
+            document.getElementById('page-title').innerText = titleMap[tabId];
+        }
+
+        // --- FIREBASE CONFIGURATION ---
+        // REPLACE THE DATA BELOW WITH YOUR EXACT COPIED KEYS FROM THE FIREBASE CONSOLE WEBPAGE
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // --- REAL SAVE LOGIC ---
+        function saveAttendance() {
+            // 1. Gather the selected attendance data from the table
+            const attendanceData = {
+                date: "18-05-2026",
+                class: "Grade 10-A",
+                records: {
+                    "101": document.querySelector('input[name="student101"]:checked').value,
+                    "102": document.querySelector('input[name="student102"]:checked').value,
+                    "103": document.querySelector('input[name="student103"]:checked').value
+                }
+            };
+
+            // 2. Send this structured object straight to Firestore
+            db.collection("attendance").add(attendanceData)
+            .then((docRef) => {
+                alert("Success! Attendance safely saved to the cloud database.\nDocument ID: " + docRef.id);
+            })
+            .catch((error) => {
+                alert("Error saving data: " + error.message);
+            });
+        }
+        // --- REAL MARKS SAVE LOGIC ---
+        function saveMarks() {
+            const exam = document.getElementById('examType').value;
+            const marksData = {
+                examType: exam,
+                class: "Grade 10-A",
+                date: "18-05-2026",
+                scores: {
+                    "101": document.getElementById('marks101').value || "0",
+                    "102": document.getElementById('marks102').value || "0",
+                    "103": document.getElementById('marks103').value || "0"
+                }
+            };
+
+            db.collection("marks").add(marksData)
+            .then((docRef) => {
+                alert("Success! Student grades saved to Firebase.\nDoc ID: " + docRef.id);
+            })
+            .catch((error) => alert("Error: " + error.message));
+        }
+
+        // --- REAL ANNOUNCEMENT SAVE LOGIC ---
+        function saveAnnouncement() {
+            const title = document.getElementById('noticeTitle').value;
+            const content = document.getElementById('noticeContent').value;
+
+            if(!title || !content) { alert("Please fill out all fields!"); return; }
+
+            const noticeData = {
+                title: title,
+                content: content,
+                date: "18-05-2026",
+                postedBy: "Teacher"
+            };
+
+            db.collection("announcements").add(noticeData)
+            .then((docRef) => {
+                alert("Success! Notice broadcasted to the entire school dashboard.");
+                document.getElementById('noticeTitle').value = '';
+                document.getElementById('noticeContent').value = '';
+            })
+            .catch((error) => alert("Error: " + error.message));
+        }
+
+        // --- REAL SHARE MATERIAL SAVE LOGIC ---
+        function saveMaterial() {
+            const title = document.getElementById('materialTitle').value;
+            const url = document.getElementById('materialUrl').value;
+
+            if(!title || !url) { alert("Please fill out all fields!"); return; }
+
+            const materialData = {
+                title: title,
+                downloadUrl: url,
+                date: "18-05-2026"
+            };
+
+            db.collection("materials").add(materialData)
+            .then((docRef) => {
+                alert("Success! Reference links updated for students.");
+                document.getElementById('materialTitle').value = '';
+                document.getElementById('materialUrl').value = '';
+            })
+            .catch((error) => alert("Error: " + error.message));
+        }
+    </script>
+
+</body>
+</html>
